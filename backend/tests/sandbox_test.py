@@ -62,3 +62,27 @@ async def test_destroy_sandbox(client: AsyncClient):
     # Ensure it's gone (optional)
     get_resp = await client.get(f"/api/v1/sandboxes/{sandbox_id}")
     # Since we don't have a get endpoint, we skip
+
+
+@pytest.mark.asyncio
+async def test_create_sandbox_with_config(client: AsyncClient):
+    """Test that sandbox config is stored and retrieved via JSON round-trip."""
+    # Create a sandbox with config
+    config = {"image": "ubuntu:latest", "cpu": 2, "memory": "2GB"}
+    response = await client.post(
+        "/api/v1/sandboxes",
+        json={"name": "test-sandbox-config", "config": config},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "id" in data
+    assert data["status"] == "created"
+    # Verify config is stored and can be retrieved
+    assert data["config"] is not None
+    # Config should be a dict (json.loads round-trip)
+    assert isinstance(data["config"], dict)
+    assert data["config"]["image"] == "ubuntu:latest"
+    assert data["config"]["cpu"] == 2
+
+
+

@@ -2,6 +2,7 @@ from typing import Dict, Any, Optional
 import uuid
 import sqlite3
 import os
+import json
 from datetime import datetime, timezone
 
 from .base import Sandbox, SandboxDriver
@@ -44,7 +45,7 @@ class DockerDriver(SandboxDriver):
 
     def _sandbox_from_row(self, row) -> Sandbox:
         config_val = row[4]
-        config = None if config_val is None else (eval(config_val) if isinstance(config_val, str) else config_val)
+        config = None if config_val is None else (json.loads(config_val) if isinstance(config_val, str) else config_val)
         return Sandbox(
             id=row[0],
             name=row[1] if row[1] else None,
@@ -67,7 +68,7 @@ class DockerDriver(SandboxDriver):
         conn = self._get_conn()
         conn.execute(
             "INSERT INTO sandboxes (id, name, driver, status, config, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-            (sandbox_id, name, self._driver_name, "created", str(config) if config is not None else None, now),
+            (sandbox_id, name, self._driver_name, "created", json.dumps(config) if config is not None else None, now),
         )
         conn.commit()
         conn.close()
