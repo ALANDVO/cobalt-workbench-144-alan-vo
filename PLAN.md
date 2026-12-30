@@ -29,13 +29,17 @@ Tests: `backend/tests/test_health.py`, `frontend/tests/App.test.tsx`
 
 ### sandbox-orchestration — Cross-OS sandbox orchestration (lume + Docker drivers)
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - API to create/start/stop/destroy sandboxes
 - Driver abstraction for lume VMs and Docker containers
 - ARM64 (Apple Silicon) compatible Docker image handling
 - Sandbox state persistence (SQLite)
+
+Implementation: `app/core/drivers/lume.py - LumeDriver class implementing SandboxDriver interface`, `app/api/sandbox.py - API routes with Docker driver (LumeDriver available separately)`, `app/core/drivers/docker.py - DockerDriver with SQLite persistence and json round-trip`
+
+Tests: `backend/tests/sandbox_test.py - Existing 5 sandbox API tests`, `LumeDriver lifecycle test - create/start/stop/destroy with SQLite persistence`
 
 ### benchmark-runner — Benchmark runner for computer-use evaluation
 
